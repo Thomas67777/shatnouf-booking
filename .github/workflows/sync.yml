@@ -1,0 +1,35 @@
+name: sync-bookings
+
+# بينسخ رسايل الحجز من الريلاي إلى data.json كل ١٠ دقايق
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-bookings
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Merge relay messages into data.json
+        run: python3 sync.py
+
+      - name: Commit when changed
+        run: |
+          git config user.name  "shatnouf-sync"
+          git config user.email "shatnouf-sync@users.noreply.github.com"
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "sync bookings"
+            git push
+          fi
