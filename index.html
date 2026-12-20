@@ -269,7 +269,7 @@ footer .credit{color:#6f9c88;letter-spacing:.06em}
 var CFG = {
   TITLE:    'حجز عبادي شطانوف',
   CAP:      25,
-  TOPIC:    'shatnouf-kora-9f2k7q4x1mz',
+  TOPIC:    'shatnouf-kora-7m3x9q2v5t',
   RELAYS:   ['https://ntfy.envs.net', 'https://ntfy.adminforge.de'],
   DATA:     './data.json',
   TZ:       'Africa/Cairo',
@@ -319,6 +319,14 @@ function comingMonday(){
 }
 var WEEK = comingMonday();
 
+/* للاختبار بس: ?t=<topic> بيغيّر التوبيك من غير ما تلمس الكود */
+(function(){
+  try {
+    var q = new URLSearchParams(location.search).get('t');
+    if (q && /^[a-zA-Z0-9_-]{4,64}$/.test(q)) CFG.TOPIC = q;
+  } catch(e){}
+})();
+
 /* ============================================================
    الأسماء
    ============================================================ */
@@ -353,6 +361,7 @@ var state = {
   dataOk:   false,
   relayOk:  {},
   busy:     false,
+  tried:    false,
   me:       null
 };
 function addBookings(arr){
@@ -548,6 +557,7 @@ function render(){
 }
 function banner(){
   var el = $('banner');
+  if (!state.tried) { el.className = 'banner'; el.innerHTML = ''; return; }
   var relaysUp = 0;
   for (var k in state.relayOk) if (state.relayOk[k]) relaysUp++;
   if (!anyRemote()) {
@@ -598,6 +608,7 @@ function onSubmit(e){
     }
     state.all[b.id] = b;
     state.me = b.n;
+    try { localStorage.setItem('shatnouf:me', b.n); } catch(e){}
     saveCache();
     state.busy = false;
     input.value = '';
@@ -658,6 +669,7 @@ var pollTick = 0, pollDelay = 60000, pollTimer = null;
 function refresh(relays){
   relays = relays || CFG.RELAYS;
   return Promise.all([loadData()].concat(relays.map(loadRelay))).then(function(){
+    state.tried = true;
     saveCache(); render();
   });
 }
@@ -683,6 +695,7 @@ function boot(){
   $('fTime').textContent  = '٩:٠٠ م';
   $('joinForm').addEventListener('submit', onSubmit);
   loadCache();
+  try { state.me = localStorage.getItem('shatnouf:me') || null; } catch(e){}
   render();
   refresh().then(function(){
     render();
