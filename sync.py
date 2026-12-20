@@ -18,7 +18,7 @@ import sys
 import datetime
 import urllib.request
 
-TOPIC = os.environ.get("NTFY_TOPIC", "shatnouf-kora-9f2k7q4x1mz")
+TOPIC = os.environ.get("NTFY_TOPIC", "shatnouf-kora-7m3x9q2v5t")
 RELAYS = [
     "https://ntfy.envs.net",
     "https://ntfy.adminforge.de",
