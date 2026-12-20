@@ -384,7 +384,7 @@ function weekList(){
 /* ============================================================
    الكاش المحلي
    ============================================================ */
-function cacheKey(){ return 'shatnouf:v2:' + WEEK.key; }
+function cacheKey(){ return 'shatnouf:v2:' + CFG.TOPIC + ':' + WEEK.key; }
 function loadCache(){
   try {
     var a = JSON.parse(localStorage.getItem(cacheKey()) || '[]');
